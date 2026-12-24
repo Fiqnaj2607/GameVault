@@ -1,0 +1,14 @@
+@model GameVault_WAF_Project.Models.StoreUser
+@{ ViewData["Title"] = "My Profile"; }
+<section class="gv-system-page"><div class="gv-system-heading"><h1>👤 My Profile</h1><p>Manage your customer information and account security.</p></div>
+<div class="row g-4"><div class="col-lg-6"><div class="gv-system-panel"><h3>Personal Details</h3>
+<form asp-action="Profile" method="post"><div class="mb-3"><label class="form-label">Full name</label><input name="name" value="@Model.Name" maxlength="100" required class="form-control" /></div>
+<div class="mb-3"><label class="form-label">Email</label><input value="@Model.Email" class="form-control" readonly /></div>
+<div class="mb-3"><label class="form-label">Phone</label><input name="phone" value="@Model.Phone" maxlength="25" class="form-control" /></div>
+<button class="gv-system-btn">Save Profile</button></form></div></div>
+<div class="col-lg-6"><div class="gv-system-panel"><h3>Change Password</h3><form asp-action="ChangePassword" method="post">
+<div class="mb-3"><label class="form-label">Current password</label><input name="currentPassword" type="password" required class="form-control" /></div>
+<div class="mb-3"><label class="form-label">New password</label><input name="newPassword" type="password" minlength="8" required class="form-control" /></div>
+<div class="mb-3"><label class="form-label">Confirm new password</label><input name="confirmPassword" type="password" minlength="8" required class="form-control" /></div>
+<button class="gv-system-btn">Change Password</button></form></div></div></div>
+<a asp-controller="Delivery" asp-action="Index" class="gv-system-link">📦 View My Orders &amp; Delivery</a></section>

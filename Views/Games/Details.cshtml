@@ -1,0 +1,248 @@
+@model GameVault_WAF_Project.Models.Game
+@using GameVault_WAF_Project.Models
+
+@{
+    ViewData["Title"] = Model.Title;
+
+    var recommendations =
+        ViewBag.Recommended as List<Game> ?? new List<Game>();
+}
+
+<section class="gv-product-details-page">
+
+    <!-- BACK TO STORE -->
+    <a asp-controller="Games"
+       asp-action="Index"
+       class="gv-product-back">
+        ← Back to Store
+    </a>
+
+    <!-- MAIN PRODUCT DETAILS -->
+    <div class="row g-5 mt-2">
+
+        <!-- LEFT: GAME COVER -->
+        <div class="col-lg-5">
+
+            <div class="gv-product-image-box">
+
+                @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                {
+                    <img src="@Model.ImageUrl"
+                         alt="@Model.Title"
+                         class="gv-product-main-image" />
+                }
+                else
+                {
+                    <span class="gv-product-placeholder">
+                        🎮
+                    </span>
+                }
+
+                <span class="gv-product-image-label">
+                    @Model.Platform
+                </span>
+
+            </div>
+
+            <div class="gv-product-physical-note">
+                <span>📦</span>
+                <span>@Model.ProductFormat Edition</span>
+            </div>
+
+        </div>
+
+        <!-- RIGHT: GAME INFORMATION -->
+        <div class="col-lg-7">
+
+            <div class="gv-product-info">
+
+                <span class="gv-product-platform">
+                    @Model.Platform Edition
+                </span>
+
+                <h1>@Model.Title</h1>
+
+                <p class="gv-product-category">
+                    @Model.Genre · Physical Game
+                </p>
+
+                <h2 class="gv-product-price">
+                    RM @Model.Price.ToString("F2")
+                </h2>
+
+                <!-- STOCK STATUS -->
+                @if (Model.StockQuantity > 0)
+                {
+                    <p class="gv-product-stock available">
+                        ● In Stock
+                        (@Model.StockQuantity available)
+                    </p>
+                }
+                else
+                {
+                    <p class="gv-product-stock unavailable">
+                        ● Currently Out of Stock
+                    </p>
+                }
+
+                <hr class="gv-product-divider" />
+
+                <!-- PRODUCT INFORMATION -->
+                <div class="gv-product-specs">
+
+                    <div>
+                        <span>Console</span>
+                        <strong>@Model.Platform</strong>
+                    </div>
+
+                    <div>
+                        <span>Format</span>
+                        <strong>@Model.ProductFormat</strong>
+                    </div>
+
+                    <div>
+                        <span>Genre</span>
+                        <strong>@Model.Genre</strong>
+                    </div>
+
+                    <div>
+                        <span>Availability</span>
+                        <strong>
+                            @(Model.StockQuantity > 0
+                                ? "Available"
+                                : "Out of Stock")
+                        </strong>
+                    </div>
+
+                </div>
+
+                <!-- SHOPPING BUTTONS -->
+                <div class="gv-product-actions">
+
+                    <button type="button"
+                            class="gv-product-cart-btn"
+                            id="detailsCartBtn"
+                            data-game-id="@Model.Id"
+                            disabled="@(Model.StockQuantity <= 0)">
+                        🛒 Add to Cart
+                    </button>
+
+                    <button type="button"
+                            class="gv-product-wishlist-btn"
+                            id="detailsWishlistBtn"
+                            data-game-id="@Model.Id">
+                        ♡ Add to Wishlist
+                    </button>
+
+                </div>
+
+                @if (Model.StockQuantity <= 0)
+                {
+                    <p class="gv-product-stock-warning">
+                        This edition is currently unavailable.
+                        You can save it to your Wishlist.
+                    </p>
+                }
+
+                <!-- DELIVERY INFORMATION -->
+                <div class="gv-product-delivery">
+
+                    <h4>📦 Delivery Information</h4>
+
+                    <p>
+                        @(Model.ProductFormat == "Code in Box"
+                            ? "A physical box containing a redemption code. No disc is included."
+                            : "This is a physical game disc, not a digital download.")
+                    </p>
+
+                    <p>
+                        Shipping options and delivery charges
+                        will be confirmed during checkout.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ABOUT GAME -->
+    <div class="gv-product-description">
+
+        <h2>About This Game</h2>
+
+        <p>@Model.Description</p>
+
+    </div>
+
+    <!-- RECOMMENDED GAMES -->
+    @if (recommendations.Any())
+    {
+        <section class="gv-product-recommendations">
+
+            <div class="gv-product-section-header">
+                <h2>You May Also Like</h2>
+
+                <a asp-controller="Games"
+                   asp-action="Index">
+                    View All Games →
+                </a>
+            </div>
+
+            <div class="row g-4">
+
+                @foreach (var game in recommendations)
+                {
+                    <div class="col-lg-3 col-md-6">
+
+                        <a asp-controller="Games"
+                           asp-action="Details"
+                           asp-route-id="@game.Id"
+                           class="gv-product-recommend-card">
+
+                            <div class="gv-product-recommend-image">
+
+                                @if (!string.IsNullOrEmpty(game.ImageUrl))
+                                {
+                                    <img src="@game.ImageUrl"
+                                         alt="@game.Title"
+                                         loading="lazy" />
+                                }
+                                else
+                                {
+                                    <span>🎮</span>
+                                }
+
+                                <span class="gv-product-recommend-console">
+                                    @game.Platform
+                                </span>
+
+                            </div>
+
+                            <div class="gv-product-recommend-info">
+                                <h5>@game.Title</h5>
+
+                                <p>@game.Genre</p>
+
+                                <strong>
+                                    RM @game.Price.ToString("F2")
+                                </strong>
+                            </div>
+
+                        </a>
+
+                    </div>
+                }
+
+            </div>
+
+        </section>
+    }
+
+</section>
+
+@section Scripts {
+    <script src="~/js/game-details.js" asp-append-version="true"></script>
+}

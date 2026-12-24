@@ -1,0 +1,28 @@
+﻿
+/* LIGHT MODE - GTA VI INSPIRED */
+
+[data-bs-theme="light"] {
+    --gv-bg: #fff7f8;
+    --gv-surface: #ffffff;
+    --gv-text: #252035;
+    --gv-muted: #685b6c;
+    --gv-primary: #f72585;
+    --gv-secondary: #ff9e68;
+    --gv-hero: linear-gradient( 135deg, #ff1493, #ff8a65, #ffc371 );
+    --gv-discover: linear-gradient( 135deg, #ff4f9a, #ff9f68 );
+    --gv-border: #f2d8e0;
+}
+
+/* NIGHT MODE - PURPLE / NAVY */
+
+[data-bs-theme="dark"] {
+    --gv-bg: #101629;
+    --gv-surface: #1c2541;
+    --gv-text: #f8fafc;
+    --gv-muted: #a8b1c9;
+    --gv-primary: #8b5cf6;
+    --gv-secondary: #22d3ee;
+    --gv-hero: linear-gradient( 135deg, #312e81, #6d28d9, #1e40af );
+    --gv-discover: linear-gradient( 135deg, #312e81, #7c3aed );
+    --gv-border: #364260;
+}

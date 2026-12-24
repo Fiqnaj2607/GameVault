@@ -1,0 +1,19 @@
+@model List<GameVault_WAF_Project.Models.StoreOrder>
+@{ ViewData["Title"] = "My Orders & Delivery"; var steps = new[] { "Order Received", "Preparing Package", "Out for Delivery", "Delivered" }; }
+@section Styles { <link rel="stylesheet" href="~/css/Delivery_Styles.css" asp-append-version="true" /> }
+<section class="gv-delivery-page"><div class="gv-delivery-header"><h1>📦 My Orders &amp; Delivery</h1><p>Track orders and request cancellations before dispatch.</p></div>
+<p class="gv-delivery-notice">Demo payment and fulfilment. Status is updated by the GameVault admin, not a courier service.</p>
+@if (!Model.Any()) { <div class="gv-delivery-empty"><h3>No orders yet</h3><p>Placed orders will appear here.</p><a asp-controller="Games" asp-action="Index" class="gv-cart-checkout-btn">Explore Store</a></div> }
+@foreach (var order in Model)
+{
+    <article class="gv-delivery-card"><div class="gv-delivery-order-heading"><div><h3>Order @order.Id</h3><p>Placed @order.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, h:mm tt")</p></div><span class="gv-delivery-status">@order.Status</span></div>
+    @if (order.CancellationStatus != "") { <p class="gv-demo-notice">Cancellation request: <strong>@order.CancellationStatus</strong></p> }
+    <div class="gv-delivery-items">@foreach (var item in order.Items) { <div class="gv-delivery-item"><div class="gv-delivery-cover"><img src="@item.ImageUrl" alt="@item.Title" /></div><div><strong>@item.Title</strong><p>@item.Platform · @item.ProductFormat · Qty @item.Quantity</p></div><strong>RM @((item.UnitPrice * item.Quantity).ToString("F2"))</strong></div> }</div>
+    @if (order.Status != "Cancelled") { <ol class="gv-delivery-timeline">@foreach (var (step, index) in steps.Select((step,index) => (step,index))) { <li class="gv-delivery-step @(Array.IndexOf(steps, order.Status) >= index ? "active" : "")"><span class="gv-delivery-dot"></span><span>@step</span></li> }</ol> }
+    <details class="gv-order-details"><summary>View Order Details</summary><div class="gv-delivery-address"><h4>Delivery address</h4><p>@order.ShippingAddress.Name · @order.ShippingAddress.Phone</p><p>@order.ShippingAddress.Address, @order.ShippingAddress.Postcode @order.ShippingAddress.City, @order.ShippingAddress.State, @order.ShippingAddress.Country</p><p>@order.ShippingAddress.Email</p>@if (!string.IsNullOrWhiteSpace(order.ShippingAddress.Notes)) { <p>Notes: @order.ShippingAddress.Notes</p> }</div><p>Payment: @order.PaymentMethod</p><p>Subtotal: RM @order.Subtotal.ToString("F2") · Shipping: RM @order.Shipping.ToString("F2")</p><p>Tracking: @(string.IsNullOrWhiteSpace(order.TrackingNumber) ? "Not assigned" : order.TrackingNumber)</p></details>
+    <div class="gv-delivery-total"><span>Delivery: RM @order.Shipping.ToString("F2")</span><strong>Total RM @order.Total.ToString("F2")</strong></div>
+    @if (order.CancellationStatus == "" && (order.Status == "Order Received" || order.Status == "Preparing Package"))
+    { <details class="gv-cancel-panel"><summary>Request cancellation</summary><form asp-action="CancelRequest" method="post"><input type="hidden" name="id" value="@order.Id" /><label class="form-label" for="reason-@order.Id">Reason</label><textarea id="reason-@order.Id" name="reason" rows="2" maxlength="300" required class="form-control" placeholder="Why do you want to cancel?"></textarea><button class="gv-system-btn gv-danger-btn mt-2" type="submit">Send Cancellation Request</button></form></details> }
+    </article>
+}
+</section>

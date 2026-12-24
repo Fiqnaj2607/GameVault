@@ -1,0 +1,267 @@
+@model List<GameVault_WAF_Project.Models.Game>
+
+@{
+    ViewData["Title"] = "PlayStation Store";
+
+    string selectedConsole =
+        ViewBag.SelectedConsole as string ?? "All";
+
+    string selectedGenre =
+        ViewBag.SelectedGenre as string ?? "All";
+
+    string searchText =
+        ViewBag.Search as string ?? "";
+
+    var genres = new List<string> { "All" };
+    genres.AddRange((List<string>)ViewBag.Genres);
+}
+
+<section class="gv-ps-store">
+
+    <!-- STORE HEADER -->
+    <div class="gv-ps-header">
+
+        <div>
+            <h1>Explore Games</h1>
+            <p>
+                Discover your next gaming adventure.
+                Explore our collection of console games.
+            </p>
+        </div>
+
+        <span class="gv-ps-product-count">
+            @Model.Count Games Found
+        </span>
+
+    </div>
+
+    <!-- CONSOLE & SEARCH FILTER -->
+    <form asp-controller="Games"
+          asp-action="Index"
+          method="get"
+          id="psStoreFilterForm">
+
+        <h3 class="gv-ps-filter-heading">
+            Shop by Console
+        </h3>
+
+        <!-- CONSOLE OPTIONS -->
+        <div class="gv-ps-console-grid">
+
+            <label class="gv-ps-console-option">
+
+                <input type="radio"
+                       name="console"
+                       value="All"
+                       checked="@(selectedConsole == "All")"
+                       onchange="this.form.submit()" />
+
+                
+                <span class="gv-ps-console-card">
+                    <span class="gv-ps-console-icon">🎮</span>
+                    <strong>All Consoles</strong>
+                    <small>Browse all games</small>
+                </span>
+
+
+            </label>
+
+            <label class="gv-ps-console-option">
+
+                <input type="radio"
+                       name="console"
+                       value="PS4"
+                       checked="@(selectedConsole == "PS4")"
+                       onchange="this.form.submit()" />
+
+                <span class="gv-ps-console-card">
+                    <span class="gv-ps-console-icon">🎮</span>
+                    <strong>PlayStation 4</strong>
+                    <small>PS4 Game Discs</small>
+                </span>
+
+            </label>
+
+            <label class="gv-ps-console-option">
+
+                <input type="radio"
+                       name="console"
+                       value="PS5"
+                       checked="@(selectedConsole == "PS5")"
+                       onchange="this.form.submit()" />
+
+                <span class="gv-ps-console-card">
+                    <span class="gv-ps-console-icon">🎮</span>
+                    <strong>PlayStation 5</strong>
+                    <small>PS5 Games &amp; Code Boxes</small>
+                </span>
+
+            </label>
+
+            <div class="gv-ps-console-card gv-ps-coming-soon">
+                <span class="gv-ps-console-icon">🎮</span>
+                <strong>Xbox</strong>
+                <small>Coming Soon</small>
+            </div>
+
+            <div class="gv-ps-console-card gv-ps-coming-soon">
+                <span class="gv-ps-console-icon">🎮</span>
+                <strong>Nintendo</strong>
+                <small>Coming Soon</small>
+            </div>
+
+        </div>
+
+        <!-- SEARCH -->
+        <div class="gv-ps-search-row">
+
+            <input type="search"
+                   name="search"
+                   value="@searchText"
+                   class="gv-ps-search"
+                   placeholder="Search PlayStation games..."
+                   aria-label="Search games" />
+
+            <button type="submit"
+                    class="gv-ps-search-btn">
+                Search
+            </button>
+
+        </div>
+
+        <!-- GENRE FILTERS -->
+        <div class="gv-ps-genre-filters">
+
+            @foreach (var genre in genres)
+            {
+                <label class="gv-ps-genre-option">
+
+                    <input type="radio"
+                           name="genre"
+                           value="@genre"
+                           checked="@(selectedGenre == genre)"
+                           onchange="this.form.submit()" />
+
+                    <span>@genre</span>
+
+                </label>
+            }
+
+        </div>
+
+    </form>
+
+    <!-- PRODUCT SECTION -->
+    <div class="gv-ps-results-header">
+        <h2>Available Games</h2>
+        <p>Physical PlayStation game editions</p>
+    </div>
+
+    @if (Model.Any())
+    {
+        <div class="row g-4">
+
+            @foreach (var game in Model)
+            {
+                <div class="col-xl-3 col-lg-4 col-md-6">
+
+                    <a asp-controller="Games"
+                       asp-action="Details"
+                       asp-route-id="@game.Id"
+                       class="gv-ps-game-card">
+
+                        
+                        <!-- GAME COVER -->
+                        <div class="gv-ps-game-cover">
+
+                            @if (!string.IsNullOrWhiteSpace(game.ImageUrl))
+                            {
+                                <img src="@game.ImageUrl"
+                                     alt="@game.Title"
+                                     loading="lazy" />
+                            }
+                            else
+                            {
+                                <div class="gv-ps-cover-fallback">
+                                    🎮
+                                </div>
+                            }
+
+                            <!-- CONSOLE BADGE -->
+                            <span class="gv-ps-platform-badge">
+                                @game.Platform
+                            </span>
+
+                            <!-- DIGITAL CODE BADGE -->
+                            @if (game.ProductFormat == "Code in Box")
+                            {
+                                <span class="gv-code-box-badge">
+                                    Digital Code Inside
+                                </span>
+                            }
+
+                        </div>
+
+                        
+                        <!-- GAME INFORMATION -->
+                        <div class="gv-ps-game-info">
+
+                            <p class="gv-ps-game-genre">
+                                @game.Genre
+                            </p>
+
+                            <h3>@game.Title</h3>
+
+                            <p class="gv-ps-game-price">
+                                RM @game.Price.ToString("F2")
+                            </p>
+
+                            @if (game.StockQuantity > 0)
+                            {
+                                <p class="gv-ps-stock in-stock">
+                                    ● In Stock
+                                    (@game.StockQuantity available)
+                                </p>
+                            }
+                            else
+                            {
+                                <p class="gv-ps-stock out-stock">
+                                    ● Out of Stock
+                                </p>
+                            }
+
+                            <span class="gv-ps-view-btn">
+                                View Details
+                            </span>
+
+                        </div>
+
+                    </a>
+
+                </div>
+            }
+
+        </div>
+    }
+    else
+    {
+        <!-- EMPTY SEARCH RESULT -->
+        <div class="gv-ps-empty">
+
+            <h3>No Games Found 🎮</h3>
+
+            <p>
+                Try choosing another console,
+                genre, or search keyword.
+            </p>
+
+            <a asp-controller="Games"
+               asp-action="Index"
+               class="gv-ps-search-btn">
+                Clear Filters
+            </a>
+
+        </div>
+    }
+
+</section>

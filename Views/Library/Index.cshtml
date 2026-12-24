@@ -1,0 +1,151 @@
+@model List<GameVault_WAF_Project.Models.Game>
+
+@{
+    ViewData["Title"] = "My Purchases";
+    var genres = new List<string> { "All" };
+    genres.AddRange((List<string>)ViewBag.Genres);
+}
+
+<section class="gv-library-page">
+    <div class="gv-library-header">
+        <h1>My Purchases</h1>
+        <p>View the physical PlayStation games you've purchased.</p>
+        <a asp-controller="Delivery" asp-action="Index" class="gv-delivery-link gv-library-orders-link">
+            📦 My Orders &amp; Delivery
+        </a>
+    </div>
+
+    <div class="gv-library-filters" aria-label="Filter purchased games by genre">
+        @foreach (var genre in genres)
+        {
+            <button type="button" class="gv-library-filter" data-genre="@genre">
+                @genre
+            </button>
+        }
+    </div>
+
+    <div id="libraryGames" class="row g-4">
+        @foreach (var game in Model)
+        {
+            <div class="col-lg-4 col-md-6 gv-library-item"
+                 data-game-id="@game.Id" data-genre="@game.Genre">
+                <button type="button"
+                        class="gv-library-card gv-library-open"
+                        data-bs-toggle="modal"
+                        data-bs-target="#gameLibraryModal"
+                        data-id="@game.Id"
+                        data-title="@game.Title"
+                        data-genre="@game.Genre"
+                        data-platform="@game.Platform"
+                        data-image="@game.ImageUrl"
+                        data-description="@game.Description"
+                        data-format="@game.ProductFormat">
+                    <div class="gv-library-cover">
+                        @if (!string.IsNullOrWhiteSpace(game.ImageUrl))
+                        {
+                            <img src="@game.ImageUrl" alt="@game.Title" loading="lazy" />
+                        }
+                        else
+                        {
+                            <span>🎮</span>
+                        }
+                    </div>
+                    <div class="gv-library-info">
+                        <h5>@game.Title</h5>
+                        <p>@game.Platform · @game.Genre · @game.ProductFormat</p>
+                        <span class="gv-owned-badge">✓ Purchased (Demo)</span>
+                    </div>
+                </button>
+            </div>
+        }
+    </div>
+
+    <div id="emptyLibrary" class="gv-library-empty" hidden="@(Model.Any())">
+        <h2>No Purchases Yet 🎮</h2>
+        <p>Your purchased game discs will appear here after demo checkout.</p>
+        <a asp-controller="Games" asp-action="Index" class="gv-button">Explore Store</a>
+    </div>
+
+    <div id="noMatchingGames" class="gv-library-empty" hidden>
+        <h3>No purchased games in this genre.</h3>
+        <p>Try another genre.</p>
+    </div>
+</section>
+
+<!-- Reusable physical-game purchase details popup -->
+<div class="modal fade" id="gameLibraryModal" tabindex="-1"
+     aria-labelledby="libraryModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content gv-library-modal">
+            <div class="gv-modal-banner" id="libraryModalBanner">
+                <div class="gv-modal-banner-text">
+                    <small>GAMEVAULT · PHYSICAL GAME PURCHASE</small>
+                    <h2 id="libraryModalTitle">Game Title</h2>
+                </div>
+                <button type="button" class="btn-close btn-close-white gv-modal-close"
+                        data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body gv-modal-body">
+                <div class="gv-modal-actions">
+                    <a asp-controller="Delivery" asp-action="Index"
+                       class="gv-install-btn gv-delivery-link">
+                        📦 View My Orders &amp; Delivery
+                    </a>
+                    <button type="button" class="gv-modal-icon-btn" id="libraryWishlistBtn"
+                            title="Toggle Wishlist" aria-label="Toggle Wishlist"
+                            aria-pressed="false">
+                        ♡
+                    </button>
+                    <span class="gv-modal-status">✓ Purchased</span>
+                </div>
+
+                <div class="row g-4 mt-2">
+                    <div class="col-md-6">
+                        <h4>Order Information</h4>
+                        <div class="gv-modal-panel">
+                            <div class="gv-modal-detail-row">
+                                <span>Purchase status</span>
+                                <strong>Purchased (Demo)</strong>
+                            </div>
+                            <div class="gv-modal-detail-row">
+                                <span>Product type</span>
+                                <strong id="libraryModalProductType"></strong>
+                            </div>
+                            <div class="gv-modal-detail-row">
+                                <span>Delivery</span>
+                                <strong>See My Orders &amp; Delivery</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h4>Game Details</h4>
+                        <div class="gv-modal-panel">
+                            <div class="gv-modal-detail-row">
+                                <span>Console</span>
+                                <strong id="libraryModalPlatform"></strong>
+                            </div>
+                            <div class="gv-modal-detail-row">
+                                <span>Genre</span>
+                                <strong id="libraryModalGenre"></strong>
+                            </div>
+                            <div class="gv-modal-detail-row">
+                                <span>Format</span>
+                                <strong id="libraryModalFormat"></strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="gv-modal-description">
+                    <h4>About This Game</h4>
+                    <p id="libraryModalDescription"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/library-page.js" asp-append-version="true"></script>
+}

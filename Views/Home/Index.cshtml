@@ -1,0 +1,172 @@
+@model List<GameVault_WAF_Project.Models.Game>
+@using GameVault_WAF_Project.Models
+
+@{
+    ViewData["Title"] = "Home";
+
+    // Latest saved product catalog
+    var games = Model.Take(6).ToList();
+
+    // Featured game
+    var featuredGame = Model.FirstOrDefault();
+}
+
+<!-- FEATURED GAME SECTION -->
+<section class="gv-featured">
+
+    <div class="row g-0">
+
+        <!-- LEFT: GAME DISPLAY -->
+        <div class="col-md-5">
+
+            <div class="gv-featured-image">
+
+                <span class="gv-small-label">
+                    FEATURED GAME
+                </span>
+
+                <h1>@(featuredGame?.Title ?? "PlayStation Games")</h1>
+
+                @if (!string.IsNullOrEmpty(featuredGame?.ImageUrl))
+                {
+                    <img src="@featuredGame.ImageUrl" alt="@featuredGame.Title (@featuredGame.Platform)" class="gv-featured-cover" />
+                }
+
+                <p>Explore our PS4 and PS5 collection.</p>
+
+                <a asp-controller="Games"
+                   asp-action="@(featuredGame == null ? "Index" : "Details")"
+                   asp-route-id="@featuredGame?.Id"
+                   class="gv-button">
+                    Buy Now
+                </a>
+
+            </div>
+
+        </div>
+
+        <!-- RIGHT: GAME INFO -->
+        <div class="col-md-7">
+
+            <div class="gv-featured-info">
+
+                <span class="gv-small-label">
+                    GAMEVAULT COLLECTION
+                </span>
+
+                <h2>Discover Your Next Adventure</h2>
+
+                <p>
+                    Explore our physical PlayStation games
+                    and find your next favourite adventure.
+                </p>
+
+                <a asp-controller="Games"
+                   asp-action="Index"
+                   class="gv-button">
+                    Explore Store
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- DISCOVER SOMETHING NEW -->
+<section class="gv-discover-section">
+
+    <div class="row g-4">
+
+        <!-- LEFT: DISCOVER BOX -->
+        <div class="col-lg-5">
+
+            <div class="gv-discover-box">
+
+                <h2>Discover Something New</h2>
+
+                <p>
+                    Find exciting games and explore
+                    different genres.
+                </p>
+
+                <a asp-controller="Games"
+                   asp-action="Index"
+                   class="gv-button">
+                    View More
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <!-- RIGHT: POPULAR GAMES -->
+        <div class="col-lg-7">
+
+            <div class="gv-section-heading">
+
+                <h3>Popular Games</h3>
+
+                <a asp-controller="Games"
+                   asp-action="Index">
+                    View All
+                </a>
+
+            </div>
+
+
+            <!-- GAME LIST -->
+            <div class="row g-3">
+
+                @foreach (var game in games)
+                {
+                    <div class="col-sm-6">
+
+                        <a asp-controller="Games"
+                           asp-action="Details"
+                           asp-route-id="@game.Id"
+                           class="gv-mini-game">
+
+                            <!-- GAME COVER -->
+                            <div class="gv-game-thumbnail">
+
+                                @if (!string.IsNullOrEmpty(game.ImageUrl))
+                                {
+                                    <img src="@game.ImageUrl"
+                                         alt="@game.Title"
+                                         class="gv-home-game-img" />
+                                }
+                                else
+                                {
+                                    <span>🎮</span>
+                                }
+
+                            </div>
+
+                            <!-- GAME INFORMATION -->
+                            <div class="gv-mini-info">
+
+                                <h6>@game.Title (@game.Platform)</h6>
+
+                                <p>
+                                    RM @game.Price.ToString("F2")
+                                </p>
+
+                            </div>
+
+                        </a>
+
+                    </div>
+                }
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>

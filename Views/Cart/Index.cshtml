@@ -1,0 +1,78 @@
+@model List<GameVault_WAF_Project.Models.Game>
+@using System.Text.Json
+
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/Cart_Styles.css"
+          asp-append-version="true" />
+}
+
+
+@{
+    ViewData["Title"] = "My Cart";
+    var gamesJson = JsonSerializer.Serialize(Model.Select(g => new
+    {
+        id = g.Id,
+        title = g.Title,
+        platform = g.Platform,
+        productFormat = g.ProductFormat,
+        price = g.Price,
+        imageUrl = g.ImageUrl,
+        stockQuantity = g.StockQuantity
+    }));
+}
+
+<section class="gv-cart-page">
+    <div class="gv-cart-heading">
+        <div>
+            <h1>My Cart</h1>
+            <p class="gv-cart-muted">Review your PlayStation games before checkout.</p>
+        </div>
+        <a asp-controller="Games" asp-action="Index" class="gv-product-back">← Continue Shopping</a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div id="cartItems" aria-live="polite"></div>
+
+            <div id="emptyCart" class="gv-empty-cart" hidden>
+                <h3>Your cart is empty 🎮</h3>
+                <p>Browse our PS4 and PS5 games to find something you'll love.</p>
+                <a asp-controller="Games" asp-action="Index" class="gv-cart-checkout-btn gv-cart-explore-btn">Explore Store</a>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <aside class="gv-order-summary gv-cart-summary">
+                <h3>Order Summary</h3>
+                <div class="gv-summary-row">
+                    <span>Items</span>
+                    <span id="cartItemCount">0</span>
+                </div>
+                <div class="gv-summary-row">
+                    <span>Subtotal</span>
+                    <span id="cartSubtotal">RM 0.00</span>
+                </div>
+                <div class="gv-summary-row">
+                    <span>Shipping</span>
+                    <span class="gv-cart-muted">Calculated at checkout</span>
+                </div>
+                <hr />
+                <div class="gv-summary-row gv-total">
+                    <span>Total before shipping</span>
+                    <span id="cartTotal">RM 0.00</span>
+                </div>
+                <a asp-controller="Cart" asp-action="Checkout"
+                   id="checkoutBtn" class="gv-cart-checkout-btn"
+                   aria-disabled="true">Proceed to Checkout</a>
+                <p class="gv-cart-small-note">Physical packages are shipped to your delivery address. Code-in-box editions contain a digital redemption code, not a disc.</p>
+            </aside>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script id="cartCatalog" type="application/json">@Html.Raw(gamesJson)</script>
+    <script src="~/js/cart.js" asp-append-version="true"></script>
+}

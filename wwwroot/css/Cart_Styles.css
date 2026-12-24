@@ -1,0 +1,27 @@
+/* Shopping Cart UI additions — put these at the end of site.css */
+.gv-cart-heading { display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; margin-bottom:1.5rem; }
+.gv-cart-heading h1 { margin-bottom:.25rem; }
+.gv-cart-muted { color:var(--gv-muted); }
+.gv-cart-product { align-items:flex-start; }
+.gv-cart-product .gv-cart-info { min-width:0; }
+.gv-cart-product .gv-cart-info p { margin-bottom:.45rem; }
+.gv-cart-product .gv-cart-unit-price { color:var(--gv-primary); font-weight:800; }
+.gv-cart-product .gv-cart-stock-ok { color:#16803c; font-size:.83rem; font-weight:600; }
+.gv-cart-product .gv-cart-stock-out { color:#d43e44; font-size:.83rem; font-weight:600; }
+.gv-cart-quantity { display:inline-flex; align-items:center; gap:.65rem; border:1px solid var(--gv-border); border-radius:9px; padding:4px; margin-top:7px; }
+.gv-cart-quantity button { width:32px; height:32px; border:0; border-radius:7px; background:var(--gv-bg); color:var(--gv-text); font-weight:800; }
+.gv-cart-quantity button:disabled { opacity:.35; cursor:not-allowed; }
+.gv-cart-quantity output { min-width:1.5rem; text-align:center; color:var(--gv-text); font-weight:700; }
+.gv-cart-item-actions { display:flex; flex-direction:column; align-items:flex-end; gap:1.5rem; margin-left:auto; }
+.gv-cart-line-total { white-space:nowrap; color:var(--gv-text); }
+.gv-cart-remove-text { background:transparent; border:0; color:#d43e44; cursor:pointer; text-decoration:underline; padding:0; }
+.gv-cart-summary { position:sticky; top:1.5rem; }
+.gv-cart-small-note { margin-top:1rem; color:var(--gv-muted); font-size:.78rem; line-height:1.6; }
+.gv-cart-explore-btn { display:inline-block; width:auto; }
+.gv-cart-checkout-disabled { opacity:.5; cursor:not-allowed; }
+.gv-empty-cart[hidden] { display:none !important; }
+@media (max-width:576px) {
+  .gv-cart-item-actions { gap:.75rem; }
+  .gv-cart-product { flex-wrap:wrap; }
+  .gv-cart-item-actions { width:100%; flex-direction:row; justify-content:space-between; align-items:center; }
+}

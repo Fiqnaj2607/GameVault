@@ -1,0 +1,12 @@
+@model GameVault_WAF_Project.Models.ProductForm
+@{ ViewData["Title"] = Model.Id == 0 ? "Add Product" : "Edit Product"; }
+<section class="gv-system-page"><div class="gv-system-heading"><h1>@ViewData["Title"]</h1><p>Changes will appear in the Store and Checkout.</p></div>
+<div class="gv-system-panel gv-form-panel"><form asp-action="Edit" method="post"><input asp-for="Id" type="hidden"/><div asp-validation-summary="All" class="text-danger"></div>
+<div class="row g-3"><div class="col-md-8"><label asp-for="Title" class="form-label"></label><input asp-for="Title" class="form-control" required maxlength="150" /></div><div class="col-md-4"><label asp-for="Price" class="form-label">Price (RM)</label><input asp-for="Price" class="form-control" min="0.01" step="0.01" required type="number" /></div>
+<div class="col-md-4"><label asp-for="Genre" class="form-label"></label><select asp-for="Genre" class="form-select">@foreach (var x in (List<string>)ViewBag.Genres) { <option value="@x">@x</option> }</select></div>
+<div class="col-md-4"><label asp-for="Platform" class="form-label"></label><select asp-for="Platform" class="form-select"><option>PS4</option><option>PS5</option></select></div>
+<div class="col-md-4"><label asp-for="ProductFormat" class="form-label">Product Format</label><select asp-for="ProductFormat" class="form-select"><option>Physical Disc</option><option>Code in Box</option></select></div>
+<div class="col-md-4"><label asp-for="StockQuantity" class="form-label">Stock Quantity</label><input asp-for="StockQuantity" class="form-control" type="number" min="0" required /></div>
+<div class="col-md-8"><label asp-for="ImageUrl" class="form-label">Cover path (optional)</label><input asp-for="ImageUrl" class="form-control" placeholder="/images/games/cover.jpg" /></div>
+<div class="col-12"><label asp-for="Description" class="form-label"></label><textarea asp-for="Description" class="form-control" rows="5" maxlength="2000" required></textarea></div></div>
+<div class="gv-system-actions"><button class="gv-system-btn">Save Product</button><a asp-action="Products" class="gv-system-link">Cancel</a></div></form></div></section>

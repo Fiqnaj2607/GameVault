@@ -1,0 +1,8 @@
+@model List<GameVault_WAF_Project.Models.StoreOrder>
+@{ ViewData["Title"] = "Manage Orders"; }
+<section class="gv-system-page"><div class="gv-system-heading"><h1>Orders &amp; Fulfilment</h1><p>Review payment-demo orders and update delivery progress.</p></div>
+<div class="gv-system-actions"><a asp-action="Index" class="gv-system-link">← Dashboard</a></div>
+<form method="get" class="gv-system-search"><select name="status" class="form-select"><option value="">All order statuses</option>@foreach (var x in new[] { "Order Received", "Preparing Package", "Out for Delivery", "Delivered", "Cancelled" }) { <option value="@x" selected="@(ViewBag.Status == x)">@x</option> }</select><button class="gv-system-btn">Filter</button></form>
+<div class="gv-system-panel table-responsive"><table class="table gv-system-table"><thead><tr><th>Order</th><th>Placed</th><th>Status</th><th>Cancellation</th><th>Total</th><th></th></tr></thead><tbody>
+@foreach (var o in Model) { <tr><td>@o.Id</td><td>@o.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</td><td>@o.Status</td><td>@(string.IsNullOrEmpty(o.CancellationStatus) ? "—" : o.CancellationStatus)</td><td>RM @o.Total.ToString("F2")</td><td><a asp-action="Order" asp-route-id="@o.Id">Manage</a></td></tr> }
+</tbody></table></div></section>

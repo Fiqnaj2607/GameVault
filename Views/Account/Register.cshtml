@@ -1,0 +1,15 @@
+@model GameVault_WAF_Project.Models.RegisterForm
+@{ ViewData["Title"] = "Register"; }
+<section class="gv-account-page"><div class="gv-account-card">
+    <div class="gv-account-logo"><img class="gv-account-logo-img" src="~/images/light-mode-logo.png" alt="GameVault" /></div>
+    <h1>Create an Account</h1><p class="gv-account-subtitle">Shop PS4 and PS5 games with GameVault</p>
+    <form asp-action="Register" method="post">
+        <div asp-validation-summary="All" class="gv-form-error"></div>
+        <div class="gv-form-group"><label asp-for="Name">Full name</label><input asp-for="Name" class="form-control" autocomplete="name" required maxlength="100" /></div>
+        <div class="gv-form-group"><label asp-for="Email">Email</label><input asp-for="Email" class="form-control" type="email" autocomplete="email" required /></div>
+        <div class="gv-form-group"><label asp-for="Password">Password</label><input asp-for="Password" class="form-control" type="password" autocomplete="new-password" required minlength="8" /></div>
+        <div class="gv-form-group"><label asp-for="ConfirmPassword">Confirm password</label><input asp-for="ConfirmPassword" class="form-control" type="password" required minlength="8" /></div>
+        <button type="submit" class="gv-account-btn">Create Account</button>
+    </form>
+    <p class="gv-account-switch">Already registered? <a asp-action="Login">Login</a></p>
+</div></section>

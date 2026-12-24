@@ -1,0 +1,132 @@
+@model List<GameVault_WAF_Project.Models.Game>
+@using System.Text.Json
+
+@{
+    ViewData["Title"] = "Checkout";
+    var catalogJson = JsonSerializer.Serialize(Model.Select(g => new
+    {
+        id = g.Id,
+        title = g.Title,
+        platform = g.Platform,
+        productFormat = g.ProductFormat,
+        price = g.Price,
+        imageUrl = g.ImageUrl,
+        stockQuantity = g.StockQuantity
+    }));
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/Checkout_Styles.css" asp-append-version="true" />
+}
+
+<section class="gv-checkout-page">
+    <div class="gv-checkout-intro">
+        <h1>Secure Checkout</h1>
+        <p>Complete your delivery details and review your PlayStation order.</p>
+    </div>
+
+    <div id="checkoutEmpty" class="gv-checkout-panel" hidden>
+        <h3>Your cart is empty</h3>
+        <p>Add games to your cart before checking out.</p>
+        <a asp-controller="Games" asp-action="Index" class="gv-cart-checkout-btn">Browse Games</a>
+    </div>
+
+    <form id="gvCheckoutForm" class="row g-4" novalidate>
+        @Html.AntiForgeryToken()
+        <div class="col-lg-7">
+            <div class="gv-checkout-panel mb-4">
+                <h3>1. Delivery Information</h3>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="shipName" class="form-label">Full name</label>
+                        <input id="shipName" name="shipName" class="gv-checkout-input" autocomplete="name" required maxlength="100" />
+                    </div>
+                    <div class="col-md-6">
+                        <label for="shipPhone" class="form-label">Phone number</label>
+                        <input id="shipPhone" name="shipPhone" class="gv-checkout-input" type="tel" inputmode="tel" placeholder="0123456789" required maxlength="20" />
+                    </div>
+                    <div class="col-12">
+                        <label for="shipEmail" class="form-label">Email address</label>
+                        <input id="shipEmail" name="shipEmail" class="gv-checkout-input" type="email" autocomplete="email" required maxlength="150" />
+                    </div>
+                    <div class="col-12">
+                        <label for="shipAddress" class="form-label">Address</label>
+                        <input id="shipAddress" name="shipAddress" class="gv-checkout-input" autocomplete="street-address" required maxlength="200" placeholder="House number, street, building" />
+                    </div>
+                    <div class="col-md-6">
+                        <label for="shipPostcode" class="form-label">Postcode</label>
+                        <input id="shipPostcode" name="shipPostcode" class="gv-checkout-input" inputmode="numeric" pattern="[0-9]{5}" required maxlength="5" placeholder="43000" />
+                    </div>
+                    <div class="col-md-6">
+                        <label for="shipCity" class="form-label">City</label>
+                        <input id="shipCity" name="shipCity" class="gv-checkout-input" required maxlength="100" />
+                    </div>
+                    <div class="col-12">
+                        <label for="shipState" class="form-label">State / Federal Territory</label>
+                        <select id="shipState" name="shipState" class="gv-checkout-input" required>
+                            <option value="">Select state</option>
+                            <option>Johor</option>
+                            <option>Kedah</option>
+                            <option>Kelantan</option>
+                            <option>Melaka</option>
+                            <option>Negeri Sembilan</option>
+                            <option>Pahang</option>
+                            <option>Perak</option>
+                            <option>Perlis</option>
+                            <option>Pulau Pinang</option>
+                            <option>Sabah</option>
+                            <option>Sarawak</option>
+                            <option>Selangor</option>
+                            <option>Terengganu</option>
+                            <option>W.P. Kuala Lumpur</option>
+                            <option>W.P. Putrajaya</option>
+                            <option>W.P. Labuan</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label for="shipNotes" class="form-label">Delivery notes (optional)</label>
+                        <textarea id="shipNotes" name="shipNotes" class="gv-checkout-input" rows="2" maxlength="300" placeholder="Delivery instructions"></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="gv-checkout-panel">
+                <h3>2. Payment Method (Demo)</h3>
+                <div class="gv-payment-options">
+                    <label class="gv-payment-option"><input type="radio" name="payment" value="Online Banking (Demo)" checked /> Online Banking — simulated</label>
+                    <label class="gv-payment-option"><input type="radio" name="payment" value="Card (Demo)" /> Card — simulated</label>
+                    <label class="gv-payment-option"><input type="radio" name="payment" value="PayPal (Demo)" /> PayPal — simulated</label>
+                </div>
+                <p class="gv-demo-notice mt-3">Coursework prototype only. No real payment is taken. Do not enter bank account or card details.</p>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <aside class="gv-checkout-panel gv-checkout-sticky">
+                <h3>3. Order Summary</h3>
+                <div id="checkoutProducts"></div>
+                <div class="gv-summary-row mt-3"><span>Items</span><strong id="checkoutCount">0</strong></div>
+                <div class="gv-summary-row"><span>Subtotal</span><strong id="checkoutSubtotal">RM 0.00</strong></div>
+                <div class="gv-summary-row"><span>Shipping</span><strong id="checkoutShipping">Select a state</strong></div>
+                <hr />
+                <div class="gv-summary-row gv-total"><span>Total</span><strong id="checkoutTotal">RM 0.00</strong></div>
+                <p class="gv-demo-notice">Demo shipping: RM 10 within Peninsular Malaysia; RM 18 for Sabah, Sarawak or Labuan. Actual rates may vary.</p>
+                <div id="checkoutError" class="gv-checkout-error" role="alert" hidden></div>
+                <button type="submit" id="placeOrderBtn" class="gv-pay-btn">Place Demo Order</button>
+                <a asp-controller="Cart" asp-action="Index" class="gv-checkout-back">← Back to Cart</a>
+            </aside>
+        </div>
+    </form>
+
+    <div id="checkoutSuccess" class="gv-purchase-success" hidden role="status">
+        <div class="gv-success-icon">✓</div>
+        <h2>Order placed!</h2>
+        <p>Your demo order <strong id="successOrderId"></strong> has been saved to your account.</p>
+        <p>Track its status under My Orders &amp; Delivery.</p>
+        <a asp-controller="Delivery" asp-action="Index" class="gv-cart-checkout-btn">View My Orders &amp; Delivery</a>
+    </div>
+</section>
+
+@section Scripts {
+    <!-- JSON produced by Razor, read by the separate Checkout JavaScript. -->
+    <script id="checkoutCatalog" type="application/json">@Html.Raw(catalogJson)</script>
+    <script src="~/js/checkout.js" asp-append-version="true"></script>
+}

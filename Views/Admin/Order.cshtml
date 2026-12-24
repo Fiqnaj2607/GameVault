@@ -1,0 +1,16 @@
+@model GameVault_WAF_Project.Models.StoreOrder
+@{ ViewData["Title"] = "Manage Order"; var customer = ViewBag.Customer as GameVault_WAF_Project.Models.StoreUser; }
+<section class="gv-system-page"><div class="gv-system-heading"><h1>Order @Model.Id</h1><p>Customer: @(customer?.Name ?? "Unknown") · @(customer?.Email ?? "")</p></div>
+<a asp-action="Orders" class="gv-system-link">← Back to Orders</a>
+<div class="row g-4 mt-2"><div class="col-lg-7"><div class="gv-system-panel"><h3>Order items</h3>@foreach (var item in Model.Items) { <div class="gv-system-line"><img src="@item.ImageUrl" alt="@item.Title" class="gv-admin-thumb" /><span>@item.Title<br/><small>@item.Platform · @item.ProductFormat · Qty @item.Quantity</small></span><strong>RM @((item.UnitPrice * item.Quantity).ToString("F2"))</strong></div> }
+<hr/><div class="gv-system-line"><span>Subtotal</span><strong>RM @Model.Subtotal.ToString("F2")</strong></div><div class="gv-system-line"><span>Shipping</span><strong>RM @Model.Shipping.ToString("F2")</strong></div><div class="gv-system-line"><strong>Total</strong><strong>RM @Model.Total.ToString("F2")</strong></div></div>
+<div class="gv-system-panel mt-4"><h3>Shipping Address</h3><p>@Model.ShippingAddress.Name · @Model.ShippingAddress.Phone</p><p>@Model.ShippingAddress.Address, @Model.ShippingAddress.Postcode @Model.ShippingAddress.City, @Model.ShippingAddress.State</p><p>Payment: @Model.PaymentMethod</p></div></div>
+<div class="col-lg-5"><div class="gv-system-panel"><h3>Update Order</h3><p>Current status: <strong>@Model.Status</strong></p>
+@if (Model.CancellationStatus != "") { <p>Cancellation: <strong>@Model.CancellationStatus</strong></p><p>Reason: @Model.CancellationReason</p> }
+@if (Model.Status == "Delivered" || Model.Status == "Cancelled") { <p>This order is final and cannot be edited.</p> }
+else { <form asp-action="Order" method="post"><input name="id" type="hidden" value="@Model.Id" />
+<label class="form-label" for="status">Delivery status</label><select name="status" id="status" class="form-select mb-3">@foreach (var s in new[] { "Order Received", "Preparing Package", "Out for Delivery", "Delivered", "Cancelled" }) { <option value="@s" selected="@(Model.Status == s)">@s</option> }</select>
+<label class="form-label" for="tracking">Courier tracking number (optional)</label><input id="tracking" name="tracking" class="form-control mb-3" value="@Model.TrackingNumber" maxlength="100" />
+<label class="form-label" for="decision">Cancellation decision</label><select name="decision" id="decision" class="form-select mb-3"><option value="">No decision</option>@if (Model.CancellationStatus == "Pending Review") { <option value="Approved">Approve (select Cancelled)</option><option value="Rejected">Reject</option> }</select>
+<button type="submit" class="gv-system-btn">Update Order</button></form> }
+</div></div></div></section>

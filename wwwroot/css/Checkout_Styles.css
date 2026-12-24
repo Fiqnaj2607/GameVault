@@ -1,0 +1,16 @@
+/* Page-specific Checkout styling; site.css handles shared colours and buttons. */
+.gv-checkout-intro { margin-bottom: 28px; }
+.gv-checkout-intro h1 { font-size: clamp(27px, 4vw, 36px); font-weight: 800; }
+.gv-checkout-intro p { color: var(--gv-muted); }
+.gv-checkout-input { display:block; width:100%; background:var(--gv-bg); color:var(--gv-text); border:1px solid var(--gv-border); border-radius:10px; padding:12px 14px; }
+.gv-checkout-input:focus { outline:2px solid var(--gv-primary); outline-offset:1px; }
+.gv-checkout-input::placeholder { color:var(--gv-muted); }
+.gv-checkout-sticky { position:sticky; top:20px; height:auto; }
+.gv-checkout-game h5 { font-size:15px; margin:0 0 5px; }
+.gv-checkout-game p { font-size:12px; color:var(--gv-muted); margin:0 0 8px; }
+.gv-checkout-game strong { color:var(--gv-primary); }
+.gv-checkout-back { display:block; text-align:center; margin-top:18px; color:var(--gv-muted); }
+.gv-checkout-back:hover { color:var(--gv-primary); }
+.gv-checkout-error { color:#b91c1c; border:1px solid #fca5a5; border-radius:10px; padding:12px; margin-top:12px; }
+.gv-checkout-error[hidden], #checkoutEmpty[hidden], #gvCheckoutForm[hidden] { display:none !important; }
+@media(max-width:991px) { .gv-checkout-sticky { position:static; } }

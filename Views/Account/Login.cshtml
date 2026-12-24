@@ -1,0 +1,14 @@
+@model GameVault_WAF_Project.Models.LoginForm
+@{ ViewData["Title"] = "Login"; }
+<section class="gv-account-page"><div class="gv-account-card">
+    <div class="gv-account-logo"><img class="gv-account-logo-img" src="~/images/light-mode-logo.png" alt="GameVault" /></div>
+    <h1>Welcome Back</h1><p class="gv-account-subtitle">Sign in to GameVault</p>
+    <form asp-action="Login" method="post">
+        <input asp-for="ReturnUrl" type="hidden" />
+        <div asp-validation-summary="All" class="gv-form-error"></div>
+        <div class="gv-form-group"><label asp-for="Email">Email Address</label><input asp-for="Email" type="email" required autocomplete="email" class="form-control" /></div>
+        <div class="gv-form-group"><label asp-for="Password">Password</label><input asp-for="Password" type="password" required autocomplete="current-password" class="form-control" /></div>
+        <button class="gv-account-btn" type="submit">Log In</button>
+    </form>
+    <p class="gv-account-switch">New customer? <a asp-action="Register">Create an account</a></p>
+</div></section>

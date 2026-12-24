@@ -1,0 +1,8 @@
+@model List<GameVault_WAF_Project.Models.StoreOrder>
+@{ ViewData["Title"] = "Admin Dashboard"; }
+<section class="gv-system-page"><div class="gv-system-heading"><h1>⚙️ GameVault Admin</h1><p>Manage products, orders and inventory in one place.</p></div>
+<div class="gv-admin-stats"><div><strong>@ViewBag.Products</strong><span>Products</span></div><div><strong>@ViewBag.LowStock</strong><span>Low stock (≤ 5)</span></div><div><strong>@ViewBag.Pending</strong><span>Active orders</span></div><div><strong>RM @(((decimal)ViewBag.Sales).ToString("F2"))</strong><span>Demo sales</span></div></div>
+<div class="gv-system-actions"><a asp-action="Products" class="gv-system-btn">Manage Products</a><a asp-action="Orders" class="gv-system-btn">Manage Orders</a><a asp-action="Customers" class="gv-system-btn gv-system-btn-outline">Customers</a></div>
+<div class="gv-system-panel"><h3>Recent Orders</h3><div class="table-responsive"><table class="table gv-system-table"><thead><tr><th>Order</th><th>Date</th><th>Status</th><th>Total</th><th></th></tr></thead><tbody>
+@foreach (var o in Model) { <tr><td>@o.Id</td><td>@o.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</td><td>@o.Status</td><td>RM @o.Total.ToString("F2")</td><td><a asp-action="Order" asp-route-id="@o.Id">View</a></td></tr> }
+</tbody></table></div>@if (!Model.Any()) { <p>No orders yet.</p> }</div></section>

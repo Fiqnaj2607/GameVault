@@ -1,0 +1,63 @@
+@model List<GameVault_WAF_Project.Models.Game>
+@using System.Text.Json
+
+@{
+    ViewData["Title"] = "My Wishlist";
+
+    var gamesJson = JsonSerializer.Serialize(
+        Model.Select(g => new
+        {
+            id = g.Id,
+            title = g.Title,
+            genre = g.Genre,
+            price = g.Price,
+            imageUrl = g.ImageUrl
+        })
+    );
+}
+
+<section class="gv-wishlist-page">
+
+    <div class="gv-wishlist-heading">
+        <h1>♡ My Wishlist</h1>
+        <p>Games you've saved for later.</p>
+    </div>
+
+    <div id="wishlistItems"></div>
+
+    <div id="emptyWishlist"
+         class="gv-wishlist-empty"
+         hidden>
+
+        <h3>Your Wishlist is Empty ♡</h3>
+
+        <p>
+            Browse games and save your favourites here.
+        </p>
+
+        <a asp-controller="Games"
+           asp-action="Index"
+           class="gv-cart-checkout-btn">
+            Explore Store
+        </a>
+    </div>
+
+    <div id="wishlistActions"
+         class="gv-wishlist-actions"
+         hidden>
+
+        <a asp-controller="Cart"
+           asp-action="Checkout"
+           id="wishlistCheckoutBtn"
+           class="gv-cart-checkout-btn">
+            Proceed to Checkout
+        </a>
+
+    </div>
+
+</section>
+
+@section Scripts {
+    <script id="wishlistCatalog" type="application/json">@Html.Raw(gamesJson)</script>
+    <script src="~/js/wishlist-page.js" asp-append-version="true"></script>
+}
