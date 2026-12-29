@@ -1,4 +1,4 @@
-﻿
+
 function addToCart(gameId) {
 
     gameId = Number(gameId);
@@ -31,5 +31,5 @@ function addToCart(gameId) {
         JSON.stringify(wishlist)
     );
 
-    alert("Game added to Cart and removed from Wishlist!");
+    gvToast("Added to cart");
 }

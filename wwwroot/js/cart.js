@@ -53,6 +53,7 @@
 
                 itemsHost.replaceChildren();
                 emptyCart.hidden = selected.length > 0;
+                document.getElementById("cartLayout").hidden = selected.length === 0;
 
                 let subtotal = 0;
                 let count = 0;
@@ -68,29 +69,32 @@
                     quantities[game.id] = quantity;
 
                     const card = document.createElement("article");
-                    card.className = "gv-cart-item gv-cart-product";
+                    card.className = "gv-item";
 
-                    const cover = document.createElement("div");
-                    cover.className = "gv-cart-cover";
+                    const cover = document.createElement("a");
+                    cover.className = "gv-cover";
+                    cover.href = `/Games/Details/${game.id}`;
                     if (game.imageUrl) {
                         const img = document.createElement("img");
                         img.src = game.imageUrl;
-                        img.alt = game.title;
-                        img.onerror = () => { cover.replaceChildren(addText("span", "🎮")); };
+                        img.alt = `${game.title} cover, ${game.platform}`;
+                        img.onerror = () => { cover.replaceChildren(addText("span", "No cover yet", "gv-cover-empty")); };
                         cover.append(img);
                     } else {
-                        cover.append(addText("span", "🎮"));
+                        cover.append(addText("span", "No cover yet", "gv-cover-empty"));
                     }
 
                     const info = document.createElement("div");
-                    info.className = "gv-cart-info";
-                    info.append(addText("h4", game.title));
-                    info.append(addText("p", `${game.platform} · ${game.productFormat || "Physical Disc"}`, "gv-cart-muted"));
-                    info.append(addText("p", money(game.price), "gv-cart-unit-price"));
-
-                    const status = addText("p", stock > 0 ? `${stock} in stock` : "Out of stock",
-                        stock > 0 ? "gv-cart-stock-ok" : "gv-cart-stock-out");
-                    info.append(status);
+                    info.append(addText("h3", game.title));
+                    const meta = document.createElement("p");
+                    meta.className = "gv-card-meta";
+                    meta.append(addText("span", game.platform, "gv-tag"), ` ${game.productFormat || "Physical Disc"}`);
+                    info.append(meta);
+                    if (stock <= 5) {
+                        info.append(addText("span", stock > 0 ? `Only ${stock} left` : "Out of stock",
+                            stock > 0 ? "gv-stock low" : "gv-stock out"));
+                        info.append(document.createElement("br"));
+                    }
 
                     const controls = document.createElement("div");
                     controls.className = "gv-cart-quantity";
@@ -111,9 +115,9 @@
                     info.append(controls);
 
                     const right = document.createElement("div");
-                    right.className = "gv-cart-item-actions";
-                    right.append(addText("strong", money(game.price * quantity), "gv-cart-line-total"));
-                    const remove = addText("button", "Remove", "gv-cart-remove-text");
+                    right.className = "gv-item-side gv-cart-line";
+                    right.append(addText("strong", money(game.price * quantity)));
+                    const remove = addText("button", "Remove", "gv-link-btn");
                     remove.type = "button";
                     remove.setAttribute("aria-label", `Remove ${game.title} from cart`);
                     remove.addEventListener("click", () => removeGame(game.id));
@@ -138,7 +142,6 @@
                 document.getElementById("cartSubtotal").textContent = money(subtotal);
                 document.getElementById("cartTotal").textContent = money(subtotal);
                 checkoutBtn.setAttribute("aria-disabled", String(!allAvailable));
-                checkoutBtn.classList.toggle("gv-cart-checkout-disabled", !allAvailable);
             }
 
             function changeQuantity(gameId, next) {
@@ -163,7 +166,7 @@
             checkoutBtn.addEventListener("click", event => {
                 if (checkoutBtn.getAttribute("aria-disabled") === "true") {
                     event.preventDefault();
-                    alert("Please remove out-of-stock items before checkout.");
+                    gvToast("Remove the out-of-stock games before checkout.");
                 }
             });
 

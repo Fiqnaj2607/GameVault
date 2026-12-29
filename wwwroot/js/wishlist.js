@@ -1,4 +1,4 @@
-﻿
+
 /* GAMEVAULT WISHLIST - NO DATABASE */
 
 // Get saved wishlist
@@ -22,10 +22,10 @@ function addToWishlist(gameId) {
             JSON.stringify(wishlist)
         );
 
-        alert("Game added to Wishlist! ♡");
+        gvToast("Added to wishlist");
     }
     else {
-        alert("This game is already in your Wishlist.");
+        gvToast("Already in your wishlist");
     }
 }
 

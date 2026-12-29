@@ -67,20 +67,21 @@
         const row = document.createElement("div");
         row.className = "gv-checkout-game";
         const cover = document.createElement("div");
-        cover.className = "gv-checkout-cover";
+        cover.className = "gv-cover";
         const img = document.createElement("img");
         img.src = item.imageUrl;
-        img.alt = item.title;
+        img.alt = `${item.title} cover, ${item.platform}`;
         cover.append(img);
         const info = document.createElement("div");
-        const name = document.createElement("h5");
+        const name = document.createElement("h3");
         name.textContent = item.title;
         const meta = document.createElement("p");
-        meta.textContent = `${item.platform} · ${item.productFormat} · Qty ${item.quantity}`;
-        const price = document.createElement("strong");
+        meta.textContent = `${item.platform}, quantity ${item.quantity}`;
+        info.append(name, meta);
+        const price = document.createElement("span");
+        price.className = "gv-price";
         price.textContent = money(item.unitPrice * item.quantity);
-        info.append(name, meta, price);
-        row.append(cover, info);
+        row.append(cover, info, price);
         productHost.append(row);
     }
 
@@ -96,7 +97,7 @@
         const shipping = shippingCost();
         byId("checkoutShipping").textContent = shipping === null ? "Select a state" : money(shipping);
         byId("checkoutTotal").textContent = shipping === null
-            ? `${money(subtotal)} + shipping`
+            ? `${money(subtotal)} + delivery`
             : money(subtotal + shipping);
     }
 

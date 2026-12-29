@@ -1,8 +1,45 @@
 @model List<GameVault_WAF_Project.Models.Game>
-@{ ViewData["Title"] = "Manage Products"; }
-<section class="gv-system-page"><div class="gv-system-heading"><h1>Manage Products</h1><p>Add or update physical PlayStation game editions.</p></div>
-<div class="gv-system-actions"><a asp-action="Index" class="gv-system-link">← Dashboard</a><a asp-action="Edit" class="gv-system-btn">+ Add Product</a></div>
-<form method="get" class="gv-system-search"><input name="search" value="@ViewBag.Search" class="form-control" placeholder="Search products" /><button class="gv-system-btn">Search</button></form>
-<div class="gv-system-panel table-responsive"><table class="table gv-system-table"><thead><tr><th>Game</th><th>Console</th><th>Format</th><th>Price</th><th>Stock</th><th>Actions</th></tr></thead><tbody>
-@foreach (var game in Model) { <tr><td><img src="@game.ImageUrl" alt="@game.Title" class="gv-admin-thumb" /><strong>@game.Title</strong><div class="gv-system-muted">@game.Genre</div></td><td>@game.Platform</td><td>@game.ProductFormat</td><td>RM @game.Price.ToString("F2")</td><td>@game.StockQuantity</td><td><a asp-action="Edit" asp-route-id="@game.Id" class="gv-system-link">Edit</a><form asp-action="Delete" method="post" class="d-inline ms-2" onsubmit="return confirm('Delete this product from the store?');"><input type="hidden" name="id" value="@game.Id" /><button type="submit" class="gv-action-danger">Delete</button></form></td></tr> }
-</tbody></table></div></section>
+@{ ViewData["Title"] = "Manage products"; }
+
+<a asp-action="Index" class="gv-back">Back to admin</a>
+<div class="gv-page-head"><h1>Products</h1></div>
+
+<div class="gv-toolbar">
+    <form method="get">
+        <input name="search" value="@ViewBag.Search" class="form-control" placeholder="Search products" aria-label="Search products" />
+        <button class="gv-btn gv-btn-quiet">Search</button>
+    </form>
+    <a asp-action="Edit" class="gv-btn gv-btn-primary ms-auto">Add product</a>
+</div>
+
+<div class="gv-panel table-responsive">
+    <table class="table gv-table">
+        <thead><tr><th>Game</th><th>Console</th><th>Format</th><th class="num">Price</th><th class="num">Stock</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var game in Model)
+            {
+                <tr>
+                    <td>
+                        <div class="gv-table-game">
+                            <span class="gv-cover">@if (!string.IsNullOrWhiteSpace(game.ImageUrl)) { <img src="@game.ImageUrl" alt="" loading="lazy" /> }</span>
+                            <div><strong>@game.Title</strong><div class="gv-note">@game.Genre</div></div>
+                        </div>
+                    </td>
+                    <td>@game.Platform</td>
+                    <td>@game.ProductFormat</td>
+                    <td class="num">RM @game.Price.ToString("F2")</td>
+                    <td class="num"><span class="@(game.StockQuantity == 0 ? "gv-stock out" : game.StockQuantity <= 5 ? "gv-stock low" : "")">@game.StockQuantity</span></td>
+                    <td>
+                        <div class="gv-table-actions">
+                            <a asp-action="Edit" asp-route-id="@game.Id">Edit</a>
+                            <form asp-action="Delete" method="post" onsubmit="return confirm('Delete this product from the store?');">
+                                <input type="hidden" name="id" value="@game.Id" />
+                                <button type="submit" class="gv-danger-link">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,172 +1,102 @@
 @model List<GameVault_WAF_Project.Models.Game>
-@using GameVault_WAF_Project.Models
+@inject IWebHostEnvironment Env
 
 @{
     ViewData["Title"] = "Home";
 
-    // Latest saved product catalog
-    var games = Model.Take(6).ToList();
+    var withCover = Model.Where(g => !string.IsNullOrWhiteSpace(g.ImageUrl)).ToList();
 
-    // Featured game
-    var featuredGame = Model.FirstOrDefault();
+    // One game per genre keeps each row varied. Titles are not repeated between rows.
+    var ps5 = withCover.Where(g => g.Platform == "PS5" && g.StockQuantity > 0).DistinctBy(g => g.Genre).Take(5).ToList();
+    var ps4 = withCover.Where(g => g.Platform == "PS4" && g.StockQuantity > 0 && ps5.All(p => p.Title != g.Title))
+                       .DistinctBy(g => g.Genre).Take(5).ToList();
+
+    // Covers in the moving shelf at the top of the page: PS4 and PS5 games take turns.
+    var shelf = new List<GameVault_WAF_Project.Models.Game>();
+    for (var i = 0; i < Math.Max(ps4.Count, ps5.Count); i++)
+    {
+        if (i < ps4.Count) { shelf.Add(ps4[i]); }
+        if (i < ps5.Count) { shelf.Add(ps5[i]); }
+    }
+    var genres = Model.GroupBy(g => g.Genre).ToList();
+
+    // Big picture behind the shelf. The file is named after the game title, with _ between the words:
+    // "Avatar: Frontiers of Pandora" uses wwwroot/images/backgrounds/Avatar_Frontiers_of_Pandora.jpg
+    // A game without a picture simply gets the plain page colour.
+    string? Background(string title)
+    {
+        var name = string.Join("_", System.Text.RegularExpressions.Regex.Matches(title, "[A-Za-z0-9]+").Select(m => m.Value));
+        var path = $"/images/backgrounds/{name}.jpg";
+        return Env.WebRootFileProvider.GetFileInfo(path).Exists ? path : null;
+    }
 }
 
-<!-- FEATURED GAME SECTION -->
-<section class="gv-featured">
-
-    <div class="row g-0">
-
-        <!-- LEFT: GAME DISPLAY -->
-        <div class="col-md-5">
-
-            <div class="gv-featured-image">
-
-                <span class="gv-small-label">
-                    FEATURED GAME
-                </span>
-
-                <h1>@(featuredGame?.Title ?? "PlayStation Games")</h1>
-
-                @if (!string.IsNullOrEmpty(featuredGame?.ImageUrl))
-                {
-                    <img src="@featuredGame.ImageUrl" alt="@featuredGame.Title (@featuredGame.Platform)" class="gv-featured-cover" />
-                }
-
-                <p>Explore our PS4 and PS5 collection.</p>
-
-                <a asp-controller="Games"
-                   asp-action="@(featuredGame == null ? "Index" : "Details")"
-                   asp-route-id="@featuredGame?.Id"
-                   class="gv-button">
-                    Buy Now
-                </a>
-
-            </div>
-
-        </div>
-
-        <!-- RIGHT: GAME INFO -->
-        <div class="col-md-7">
-
-            <div class="gv-featured-info">
-
-                <span class="gv-small-label">
-                    GAMEVAULT COLLECTION
-                </span>
-
-                <h2>Discover Your Next Adventure</h2>
-
-                <p>
-                    Explore our physical PlayStation games
-                    and find your next favourite adventure.
-                </p>
-
-                <a asp-controller="Games"
-                   asp-action="Index"
-                   class="gv-button">
-                    Explore Store
-                </a>
-
-            </div>
-
-        </div>
-
+<section class="gv-hero">
+    @* One picture per game on the shelf. home-shelf.js shows the one for the game in the middle. *@
+    <div id="gvBackdrop" class="gv-backdrop" aria-hidden="true">
+        @for (var i = 0; i < shelf.Count; i++)
+        {
+            var picture = Background(shelf[i].Title);
+            if (picture != null)
+            {
+                <img data-cover="@i" data-src="@picture" src="@(i == 2 ? picture : null)" class="@(i == 2 ? "active" : null)" alt="" />
+            }
+        }
     </div>
 
+    <div class="gv-hero-text">
+        <h1>PS4 and PS5 games, delivered to your door</h1>
+        <p>Browse @Model.Count physical editions and have them posted anywhere in Malaysia.</p>
+        <div class="gv-actions">
+            <a asp-controller="Games" asp-action="Index" class="gv-btn gv-btn-primary">Browse the store</a>
+        </div>
+    </div>
+
+    @* data-pos is the starting place on the shelf: 0 is the middle. home-shelf.js then moves the covers. *@
+    <div id="gvShelf" class="gv-shelf" role="group" aria-roledescription="carousel" aria-label="Featured games">
+        <div class="gv-shelf-stage">
+            @for (var i = 0; i < shelf.Count; i++)
+            {
+                var game = shelf[i];
+                <a asp-controller="Games" asp-action="Details" asp-route-id="@game.Id" data-pos="@(i < 5 ? (i - 2).ToString() : "right")">
+                    <img src="@game.ImageUrl" alt="@game.Title, @game.Platform" draggable="false" />
+                </a>
+            }
+        </div>
+    </div>
 </section>
 
-
-<!-- DISCOVER SOMETHING NEW -->
-<section class="gv-discover-section">
-
-    <div class="row g-4">
-
-        <!-- LEFT: DISCOVER BOX -->
-        <div class="col-lg-5">
-
-            <div class="gv-discover-box">
-
-                <h2>Discover Something New</h2>
-
-                <p>
-                    Find exciting games and explore
-                    different genres.
-                </p>
-
-                <a asp-controller="Games"
-                   asp-action="Index"
-                   class="gv-button">
-                    View More
-                </a>
-
+@foreach (var (heading, platform, games) in new[] { ("On PS5", "PS5", ps5), ("On PS4", "PS4", ps4) })
+{
+    if (games.Any())
+    {
+        <section class="gv-section">
+            <div class="gv-section-head">
+                <h2>@heading</h2>
+                <a asp-controller="Games" asp-action="Index" asp-route-console="@platform">See all @platform games</a>
             </div>
-
-        </div>
-
-
-        <!-- RIGHT: POPULAR GAMES -->
-        <div class="col-lg-7">
-
-            <div class="gv-section-heading">
-
-                <h3>Popular Games</h3>
-
-                <a asp-controller="Games"
-                   asp-action="Index">
-                    View All
-                </a>
-
-            </div>
-
-
-            <!-- GAME LIST -->
-            <div class="row g-3">
-
+            <div class="gv-grid gv-grid-row">
                 @foreach (var game in games)
                 {
-                    <div class="col-sm-6">
-
-                        <a asp-controller="Games"
-                           asp-action="Details"
-                           asp-route-id="@game.Id"
-                           class="gv-mini-game">
-
-                            <!-- GAME COVER -->
-                            <div class="gv-game-thumbnail">
-
-                                @if (!string.IsNullOrEmpty(game.ImageUrl))
-                                {
-                                    <img src="@game.ImageUrl"
-                                         alt="@game.Title"
-                                         class="gv-home-game-img" />
-                                }
-                                else
-                                {
-                                    <span>🎮</span>
-                                }
-
-                            </div>
-
-                            <!-- GAME INFORMATION -->
-                            <div class="gv-mini-info">
-
-                                <h6>@game.Title (@game.Platform)</h6>
-
-                                <p>
-                                    RM @game.Price.ToString("F2")
-                                </p>
-
-                            </div>
-
-                        </a>
-
-                    </div>
+                    <partial name="_GameCard" model="game" />
                 }
-
             </div>
+        </section>
+    }
+}
 
-        </div>
-
+<section class="gv-section">
+    <div class="gv-section-head"><h2>Shop by genre</h2></div>
+    <div class="gv-genres">
+        @foreach (var genre in genres)
+        {
+            <a asp-controller="Games" asp-action="Index" asp-route-genre="@genre.Key">
+                <span>@genre.Key</span><span class="gv-muted">@genre.Count()</span>
+            </a>
+        }
     </div>
-
 </section>
+
+@section Scripts {
+    <script src="~/js/home-shelf.js" asp-append-version="true"></script>
+}

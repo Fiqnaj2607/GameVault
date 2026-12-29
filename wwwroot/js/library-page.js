@@ -43,9 +43,8 @@ document.addEventListener("DOMContentLoaded", function() {
             function updateHeart() {
                 const saved = currentGameId !== null &&
                     readIds("gamevault-wishlist").includes(currentGameId);
-                wishlistBtn.textContent = saved ? "♥" : "♡";
+                wishlistBtn.textContent = saved ? "Remove from wishlist" : "Add to wishlist";
                 wishlistBtn.setAttribute("aria-pressed", String(saved));
-                wishlistBtn.title = saved ? "Remove from Wishlist" : "Add to Wishlist";
             }
 
             modal.addEventListener("show.bs.modal", function(event) {
@@ -56,17 +55,13 @@ document.addEventListener("DOMContentLoaded", function() {
                 document.getElementById("libraryModalTitle").textContent = button.dataset.title || "";
                 document.getElementById("libraryModalGenre").textContent = button.dataset.genre || "";
                 document.getElementById("libraryModalPlatform").textContent = button.dataset.platform || "";
-                document.getElementById("libraryModalProductType").textContent = button.dataset.format || "Physical Disc";
                 document.getElementById("libraryModalFormat").textContent = button.dataset.format || "Physical Disc";
                 document.getElementById("libraryModalDescription").textContent = button.dataset.description || "";
 
-                const banner = document.getElementById("libraryModalBanner");
-                const image = button.dataset.image || "";
-                // The image path comes from the catalogue; restrict to local site image paths.
-                const safeImage = /^\/images\/[a-zA-Z0-9_./-]+$/.test(image) && !image.includes("..") ? image : "";
-                banner.style.backgroundImage = safeImage
-                    ? `linear-gradient(to top, rgba(0,0,0,.9), rgba(0,0,0,.15)), url("${safeImage}")`
-                    : "var(--gv-hero)";
+                const cover = document.getElementById("libraryModalCover");
+                cover.hidden = !button.dataset.image;
+                cover.src = button.dataset.image || "";
+                cover.alt = `${button.dataset.title} cover, ${button.dataset.platform}`;
                 updateHeart();
             });
 

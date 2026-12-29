@@ -1,0 +1,35 @@
+@model GameVault_WAF_Project.Models.Game
+@* Reusable product card. Used by the Home, Store and Product details pages. *@
+<a asp-controller="Games" asp-action="Details" asp-route-id="@Model.Id" class="gv-card">
+    <span class="gv-cover">
+        @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+        {
+            <img src="@Model.ImageUrl" alt="@Model.Title cover, @Model.Platform" loading="lazy" />
+        }
+        else
+        {
+            <span class="gv-cover-empty">No cover yet</span>
+        }
+    </span>
+    <span class="gv-card-title">@Model.Title</span>
+    <span class="gv-card-meta"><span class="gv-tag">@Model.Platform</span> @Model.Genre</span>
+    @if (Model.ProductFormat == "Code in Box")
+    {
+        <span class="gv-card-note">Code in box, no disc</span>
+    }
+    <span class="gv-card-foot">
+        <span class="gv-price">RM @Model.Price.ToString("F2")</span>
+        @if (Model.StockQuantity <= 0)
+        {
+            <span class="gv-stock out">Out of stock</span>
+        }
+        else if (Model.StockQuantity <= 5)
+        {
+            <span class="gv-stock low">Only @Model.StockQuantity left</span>
+        }
+        else
+        {
+            <span class="gv-stock in">In stock</span>
+        }
+    </span>
+</a>

@@ -45,8 +45,8 @@ document.addEventListener("DOMContentLoaded", function() {
 
                 wishlistButton.textContent =
                     wishlist.includes(gameId)
-                        ? "♥ In Wishlist"
-                        : "♡ Add to Wishlist";
+                        ? "In your wishlist"
+                        : "Add to wishlist";
             }
 
             updateWishlistButton();

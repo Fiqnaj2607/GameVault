@@ -1,2 +1,6 @@
 @{ ViewData["Title"] = "Something went wrong"; }
-<section class="gv-system-page"><div class="gv-system-panel text-center"><h1>Something went wrong</h1><p>There was a problem loading this page. Please try again.</p><a asp-controller="Home" asp-action="Index" class="gv-system-btn">Back to Home</a></div></section>
+<div class="gv-empty">
+    <h1>This page didn't load</h1>
+    <p>Go back and try again. If it keeps happening, check that the database is running.</p>
+    <a asp-controller="Home" asp-action="Index" class="gv-btn gv-btn-primary">Go to home</a>
+</div>

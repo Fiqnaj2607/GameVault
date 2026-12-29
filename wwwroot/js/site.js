@@ -1,72 +1,34 @@
+// Runs on every page: theme switch and short messages.
 
 document.addEventListener("DOMContentLoaded", function () {
 
-    const themeButton = document.getElementById("themeToggle");
-    const logo = document.getElementById("gameVaultLogo");
     const html = document.documentElement;
-
-    // Get previously selected theme
-    let savedTheme = localStorage.getItem("gamevault-theme");
-
-    if (savedTheme !== "light" && savedTheme !== "dark") {
-        savedTheme = "dark";
-    }
+    const themeButton = document.getElementById("themeToggle");
 
     function applyTheme(theme) {
-
-        // Change website theme
         html.setAttribute("data-bs-theme", theme);
-
-        // Change logo
-        if (logo) {
-            logo.src = theme === "dark"
-                ? "/images/night-mode-logo.png"
-                : "/images/light-mode-logo.png";
-        }
-
-        // Keep login and registration logos in sync too.
-        updateAccountLogo(theme);
-
-        // Update button icon
-        if (themeButton) {
-            themeButton.textContent =
-                theme === "dark" ? "☀️" : "🌙";
-        }
-
-        // Remember selection
+        // Every element marked data-gv-logo, plus the navigation logo, follows the theme.
+        document.querySelectorAll("#gameVaultLogo, [data-gv-logo]").forEach(logo => {
+            logo.src = theme === "dark" ? "/images/logo-mark-dark.png" : "/images/logo-mark-light.png";
+        });
         localStorage.setItem("gamevault-theme", theme);
     }
 
-    // Apply theme when page loads
-    applyTheme(savedTheme);
+    applyTheme(localStorage.getItem("gamevault-theme") === "light" ? "light" : "dark");
 
-    // Change theme when clicked
     if (themeButton) {
         themeButton.addEventListener("click", function () {
-
-            const currentTheme =
-                html.getAttribute("data-bs-theme");
-
-            const newTheme =
-                currentTheme === "dark" ? "light" : "dark";
-
-            applyTheme(newTheme);
+            applyTheme(html.getAttribute("data-bs-theme") === "dark" ? "light" : "dark");
         });
     }
 });
 
-/* LOGIN & REGISTER THEME LOGO */
-
-function updateAccountLogo(theme) {
-
-    const accountLogos =
-        document.querySelectorAll(".gv-account-logo-img");
-
-    const logoPath = theme === "dark"
-        ? "/images/night-mode-logo.png"
-        : "/images/light-mode-logo.png";
-
-    accountLogos.forEach(logo => {
-        logo.src = logoPath;
-    });
+// Shows a short message in the corner instead of a browser alert box.
+let gvToastTimer;
+function gvToast(message) {
+    const toast = document.getElementById("gvToast");
+    toast.textContent = message;
+    toast.classList.add("show");
+    clearTimeout(gvToastTimer);
+    gvToastTimer = setTimeout(() => toast.classList.remove("show"), 2800);
 }

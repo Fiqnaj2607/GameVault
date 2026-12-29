@@ -2,7 +2,7 @@
 @using System.Text.Json
 
 @{
-    ViewData["Title"] = "My Wishlist";
+    ViewData["Title"] = "Wishlist";
 
     var gamesJson = JsonSerializer.Serialize(
         Model.Select(g => new
@@ -10,52 +10,30 @@
             id = g.Id,
             title = g.Title,
             genre = g.Genre,
+            platform = g.Platform,
+            stockQuantity = g.StockQuantity,
             price = g.Price,
             imageUrl = g.ImageUrl
         })
     );
 }
 
-<section class="gv-wishlist-page">
+<div class="gv-page-head">
+    <h1>Wishlist</h1>
+    <p>Games you've saved for later.</p>
+</div>
 
-    <div class="gv-wishlist-heading">
-        <h1>♡ My Wishlist</h1>
-        <p>Games you've saved for later.</p>
-    </div>
+<div id="wishlistItems"></div>
 
-    <div id="wishlistItems"></div>
+<div id="emptyWishlist" class="gv-empty" hidden>
+    <h2>Your wishlist is empty</h2>
+    <p>Open a game and choose "Add to wishlist" to save it here.</p>
+    <a asp-controller="Games" asp-action="Index" class="gv-btn gv-btn-primary">Browse the store</a>
+</div>
 
-    <div id="emptyWishlist"
-         class="gv-wishlist-empty"
-         hidden>
-
-        <h3>Your Wishlist is Empty ♡</h3>
-
-        <p>
-            Browse games and save your favourites here.
-        </p>
-
-        <a asp-controller="Games"
-           asp-action="Index"
-           class="gv-cart-checkout-btn">
-            Explore Store
-        </a>
-    </div>
-
-    <div id="wishlistActions"
-         class="gv-wishlist-actions"
-         hidden>
-
-        <a asp-controller="Cart"
-           asp-action="Checkout"
-           id="wishlistCheckoutBtn"
-           class="gv-cart-checkout-btn">
-            Proceed to Checkout
-        </a>
-
-    </div>
-
-</section>
+<div id="wishlistActions" class="gv-list-actions" hidden>
+    <a asp-controller="Cart" asp-action="Index" id="wishlistCheckoutBtn" class="gv-btn gv-btn-quiet">Go to cart</a>
+</div>
 
 @section Scripts {
     <script id="wishlistCatalog" type="application/json">@Html.Raw(gamesJson)</script>

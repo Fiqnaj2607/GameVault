@@ -4,3 +4,6 @@
 App_Data/
 *.user
 *.suo
+
+appsettings.Production.json
+Properties/PublishProfiles/

@@ -41,70 +41,62 @@ const wishlistGames =
 
         games.forEach(game => {
 
-            const item = document.createElement("div");
-            item.className = "gv-wishlist-item";
+            const item = document.createElement("article");
+            item.className = "gv-item";
 
             // GAME COVER
-            const cover = document.createElement("div");
-            cover.className = "gv-wishlist-cover";
+            const cover = document.createElement("a");
+            cover.className = "gv-cover";
+            cover.href = "/Games/Details/" + game.id;
 
             if (game.imageUrl) {
                 const img = document.createElement("img");
                 img.src = game.imageUrl;
-                img.alt = game.title;
+                img.alt = `${game.title} cover, ${game.platform}`;
                 cover.appendChild(img);
-            } else {
-                cover.textContent = "🎮";
             }
 
             // INFORMATION
             const info = document.createElement("div");
-            info.className = "gv-wishlist-info";
 
-            const title = document.createElement("h4");
-            title.textContent = game.title;
+            const title = document.createElement("h3");
+            const link = document.createElement("a");
+            link.href = "/Games/Details/" + game.id;
+            link.textContent = game.title;
+            title.append(link);
 
-            const genre = document.createElement("p");
-            genre.textContent = game.genre;
+            const meta = document.createElement("p");
+            meta.className = "gv-card-meta";
+            const tag = document.createElement("span");
+            tag.className = "gv-tag";
+            tag.textContent = game.platform;
+            meta.append(tag, " " + game.genre);
 
-            const price = document.createElement("strong");
-            price.textContent =
-                "RM " + game.price.toFixed(2);
+            const price = document.createElement("span");
+            price.className = "gv-price";
+            price.textContent = "RM " + game.price.toFixed(2);
 
-            const details = document.createElement("a");
-            details.href = "/Games/Details/" + game.id;
-            details.className = "gv-wishlist-details";
-            details.textContent = "View Details";
-
-            info.append(title, genre, price, details);
+            info.append(title, meta, price);
 
             // BUTTONS
             const buttons = document.createElement("div");
-            buttons.className = "gv-wishlist-buttons";
+            buttons.className = "gv-item-side";
 
             const addButton = document.createElement("button");
             addButton.type = "button";
-            addButton.className = "gv-wishlist-add-btn";
-            addButton.textContent = "Add to Cart";
+            addButton.className = "gv-btn gv-btn-primary gv-btn-small";
+            addButton.textContent = game.stockQuantity > 0 ? "Add to cart" : "Out of stock";
+            addButton.disabled = game.stockQuantity <= 0;
+            addButton.addEventListener("click", () => {
+                // Adds to the cart and removes it from the wishlist, then redraws this page
+                addToCart(game.id);
+                displayWishlist();
+            });
 
-            
-addButton.addEventListener("click", () => {
-
-    // Add game to cart and remove from wishlist
-    addToCart(game.id);
-
-    // Refresh wishlist display immediately
-    displayWishlist();
-});
-
-
-            const removeButton =
-                document.createElement("button");
-
+            const removeButton = document.createElement("button");
             removeButton.type = "button";
-            removeButton.className = "gv-wishlist-remove-btn";
-            removeButton.textContent = "♡ Remove";
-
+            removeButton.className = "gv-btn gv-btn-quiet gv-btn-small";
+            removeButton.textContent = "Remove";
             removeButton.addEventListener("click", () => {
                 removeWishlistGame(game.id);
             });
@@ -132,19 +124,6 @@ addButton.addEventListener("click", () => {
 
         displayWishlist();
     }
-
-    document.getElementById("wishlistCheckoutBtn")
-        .addEventListener("click", function (event) {
-
-            const cart = JSON.parse(
-                localStorage.getItem("gamevault-cart") || "[]"
-            );
-
-            if (cart.length === 0) {
-                event.preventDefault();
-                alert("Please add a game to your cart first.");
-            }
-        });
 
     displayWishlist();
 })();
